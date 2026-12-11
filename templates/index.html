@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unsupervised Learning Studio | Clustering &amp; PCA Workbench</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Top Application Bar -->
+    <header class="app-header">
+        <div class="header-left">
+            <div class="brand-mark" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="7" cy="8" r="3"/>
+                    <circle cx="17" cy="7" r="2.5"/>
+                    <circle cx="15" cy="17" r="3"/>
+                    <line x1="9.6" y1="9.5" x2="12.5" y2="14.6"/>
+                    <line x1="10" y1="7.7" x2="14.5" y2="7.2"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="logo-title">Unsupervised Learning Studio</h1>
+                <p class="logo-sub">K-Means Clustering, Principal Component Analysis &amp; Subspace Diagnostics</p>
+            </div>
+        </div>
+        <div class="header-right">
+            <span class="status-pill" id="server-status">
+                <span class="status-dot"></span>
+                <span>Engine Ready</span>
+            </span>
+            <label class="btn btn-outline btn-sm upload-trigger" for="header-csv-upload" title="Upload a numeric CSV dataset">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                <span>Import CSV</span>
+            </label>
+            <input type="file" id="header-csv-upload" accept=".csv" hidden>
+            <button id="btn-theme-toggle" class="btn btn-outline btn-icon" type="button" title="Toggle light/dark theme" aria-label="Toggle theme">
+                <svg id="icon-theme-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="4"/>
+                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                </svg>
+                <svg id="icon-theme-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Primary Workbench Tabs -->
+    <nav class="tabs-nav" aria-label="Analysis Modules">
+        <button class="tab-btn active" data-tab="tab-kmeans" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="10" cy="18" r="2.5"/><circle cx="18" cy="17" r="2"/>
+            </svg>
+            <span>K-Means Clustering</span>
+        </button>
+        <button class="tab-btn" data-tab="tab-pca" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+            </svg>
+            <span>PCA Dimensionality</span>
+        </button>
+        <button class="tab-btn" data-tab="tab-diagnostics" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+            </svg>
+            <span>Optimal K &amp; Diagnostics</span>
+        </button>
+        <button class="tab-btn" data-tab="tab-pipeline" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="5" height="5" rx="1"/><rect x="10" y="15" width="5" height="5" rx="1"/><rect x="16" y="4" width="5" height="5" rx="1"/><path d="M8 6.5h8M12.5 6.5V15"/>
+            </svg>
+            <span>PCA + K-Means Pipeline</span>
+        </button>
+        <button class="tab-btn" data-tab="tab-sandbox" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
+            </svg>
+            <span>What-If Inference</span>
+        </button>
+        <button class="tab-btn" data-tab="tab-explorer" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/>
+            </svg>
+            <span>Data Explorer</span>
+        </button>
+    </nav>
+
+    <main class="main-container">
+
+        <!-- ============================================================= -->
+        <!-- TAB 1: K-MEANS CLUSTERING                                     -->
+        <!-- ============================================================= -->
+        <section id="tab-kmeans" class="tab-pane active">
+            <div class="grid-2-1">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2>K-Means Clustering Configuration</h2>
+                            <p class="panel-sub">Partitioning via Lloyd's iterative centroid optimization</p>
+                        </div>
+                        <span class="tag" id="km-dataset-badge">600 records &middot; 7 features</span>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="km-dataset">Dataset</label>
+                            <select id="km-dataset" class="form-control dataset-selector"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="km-k">Clusters (K)</label>
+                            <select id="km-k" class="form-control">
+                                <option value="2">K = 2</option>
+                                <option value="3">K = 3</option>
+                                <option value="4" selected>K = 4</option>
+                                <option value="5">K = 5</option>
+                                <option value="6">K = 6</option>
+                                <option value="7">K = 7</option>
+                                <option value="8">K = 8</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="km-init">Initialization</label>
+                            <select id="km-init" class="form-control">
+                                <option value="k-means++" selected>k-means++</option>
+                                <option value="random">Random Sampling</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="km-scale">Feature Scaling</label>
+                            <select id="km-scale" class="form-control">
+                                <option value="true" selected>Z-Score Standardized</option>
+                                <option value="false">Raw Unscaled</option>
+                            </select>
+                        </div>
+                        <div class="form-group form-group-sm">
+                            <label for="km-max-iter">Max Iter</label>
+                            <input type="number" id="km-max-iter" class="form-control" value="300" min="10" max="1000" step="10">
+                        </div>
+                    </div>
+
+                    <div class="action-bar">
+                        <button id="btn-fit-kmeans" class="btn btn-primary" type="button">Run K-Means Fit</button>
+                        <button id="btn-export-kmeans" class="btn btn-secondary" type="button">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="7 10 12 15 17 10"/>
+                                <line x1="12" y1="15" x2="12" y2="3"/>
+                            </svg>
+                            <span>Export Clustered CSV</span>
+                        </button>
+                    </div>
+
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-label">Inertia (WCSS)</div>
+                            <div class="metric-value" id="km-inertia">--</div>
+                            <div class="metric-sub">Within-cluster SSE</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Silhouette</div>
+                            <div class="metric-value" id="km-sil">--</div>
+                            <div class="metric-sub">Range [-1, +1]</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Davies-Bouldin</div>
+                            <div class="metric-value" id="km-db">--</div>
+                            <div class="metric-sub">Lower is better</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Calinski-Harabasz</div>
+                            <div class="metric-value" id="km-ch">--</div>
+                            <div class="metric-sub">Higher is better</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Iterations</div>
+                            <div class="metric-value" id="km-iters">--</div>
+                            <div class="metric-sub">Convergence steps</div>
+                        </div>
+                    </div>
+
+                    <div class="section-block">
+                        <div class="section-title-row">
+                            <h3>Cluster Centroids &amp; Segment Profiles</h3>
+                            <span class="sub-label">Original feature units</span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table" id="km-centroids-table">
+                                <thead></thead>
+                                <tbody>
+                                    <tr><td class="text-center">Run K-Means to inspect centroids...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2>2D Feature Space Projection</h2>
+                            <p class="panel-sub">All records plotted with cluster centroids overlaid</p>
+                        </div>
+                    </div>
+
+                    <div class="form-row axis-selectors">
+                        <div class="form-group">
+                            <label for="km-x-axis">X-Axis Feature</label>
+                            <select id="km-x-axis" class="form-control"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="km-y-axis">Y-Axis Feature</label>
+                            <select id="km-y-axis" class="form-control"></select>
+                        </div>
+                    </div>
+
+                    <div class="chart-container" style="height: 360px;">
+                        <canvas id="chart-kmeans-scatter"></canvas>
+                    </div>
+
+                    <div class="info-box" style="margin-top: 16px;">
+                        <h4>Algorithm Notes</h4>
+                        <ul class="clean-list">
+                            <li><strong>Assignment:</strong> Each observation is assigned to the nearest centroid &mu;<sub>k</sub> by squared Euclidean distance.</li>
+                            <li><strong>Update:</strong> Centroids are recomputed as the arithmetic mean of their assigned observations until convergence.</li>
+                            <li><strong>k-means++:</strong> Seeds initial centroids with probability proportional to <i>D</i>(<i>x</i>)<sup>2</sup> to avoid degenerate local minima.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================= -->
+        <!-- TAB 2: PCA DIMENSIONALITY                                     -->
+        <!-- ============================================================= -->
+        <section id="tab-pca" class="tab-pane">
+            <div class="grid-2-1">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Principal Component Analysis (SVD)</h2>
+                            <p class="panel-sub">Orthogonal basis decomposition on Z-score standardized features</p>
+                        </div>
+                        <span class="tag" id="pca-dataset-badge">Full Spectrum</span>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="pca-dataset">Dataset</label>
+                            <select id="pca-dataset" class="form-control dataset-selector"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="pca-components">Retained Components</label>
+                            <select id="pca-components" class="form-control"></select>
+                        </div>
+                    </div>
+
+                    <div class="action-bar">
+                        <button id="btn-fit-pca" class="btn btn-primary" type="button">Compute SVD Decomposition</button>
+                    </div>
+
+                    <div class="chart-container" style="height: 270px; margin-top: 8px;">
+                        <canvas id="chart-scree"></canvas>
+                    </div>
+
+                    <div class="metrics-grid" style="margin-top: 20px;">
+                        <div class="metric-card">
+                            <div class="metric-label">80% Variance</div>
+                            <div class="metric-value" id="pca-k80">--</div>
+                            <div class="metric-sub">Minimum PCs</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">90% Variance</div>
+                            <div class="metric-value" id="pca-k90">--</div>
+                            <div class="metric-sub">Minimum PCs</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">PC1 Variance</div>
+                            <div class="metric-value" id="pca-pc1-var">--</div>
+                            <div class="metric-sub">Primary axis</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Retained Cumul.</div>
+                            <div class="metric-value" id="pca-cum-var">--</div>
+                            <div class="metric-sub">Selected subspace</div>
+                        </div>
+                    </div>
+
+                    <div class="section-block">
+                        <div class="section-title-row">
+                            <h3>Component Loadings Matrix</h3>
+                            <span class="sub-label">Eigenvector &times; &radic;&lambda;<sub>k</sub></span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table" id="pca-loadings-table">
+                                <thead></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Inverse Reconstruction Error (MSE)</h2>
+                            <p class="panel-sub">Loss across subspace ranks <i>k</i> = 1 &hellip; <i>D</i></p>
+                        </div>
+                    </div>
+                    <div class="chart-container" style="height: 250px;">
+                        <canvas id="chart-reconstruction"></canvas>
+                    </div>
+
+                    <div class="section-block">
+                        <div class="section-title-row">
+                            <h3>PC1 vs PC2 Score Scatter</h3>
+                            <span class="sub-label">Projected observations</span>
+                        </div>
+                        <div class="chart-container" style="height: 220px;">
+                            <canvas id="chart-pca-scatter"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive" style="margin-top: 16px;">
+                        <table class="data-table" id="table-reconstruction">
+                            <thead>
+                                <tr>
+                                    <th>Rank (k)</th>
+                                    <th>MSE</th>
+                                    <th>RMSE</th>
+                                    <th>Variance</th>
+                                    <th>Compression</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================= -->
+        <!-- TAB 3: OPTIMAL K & CLUSTER DIAGNOSTICS                        -->
+        <!-- ============================================================= -->
+        <section id="tab-diagnostics" class="tab-pane">
+            <div class="panel" style="margin-bottom: 20px;">
+                <div class="panel-header">
+                    <div>
+                        <h2>Diagnostic Scope &amp; Controls</h2>
+                        <p class="panel-sub">Evaluate optimal cluster count, sample-level silhouette cohesion, and scaling sensitivity</p>
+                    </div>
+                    <div class="form-row" style="max-width: 620px; width: 100%; margin: 0;">
+                        <div class="form-group">
+                            <label for="diag-dataset">Dataset</label>
+                            <select id="diag-dataset" class="form-control dataset-selector"></select>
+                        </div>
+                        <div class="form-group form-group-sm">
+                            <label for="diag-k">Target K (Silhouette &amp; Scaling)</label>
+                            <select id="diag-k" class="form-control">
+                                <option value="2">K = 2</option>
+                                <option value="3">K = 3</option>
+                                <option value="4" selected>K = 4</option>
+                                <option value="5">K = 5</option>
+                                <option value="6">K = 6</option>
+                                <option value="7">K = 7</option>
+                                <option value="8">K = 8</option>
+                            </select>
+                        </div>
+                        <div class="form-group form-group-sm" style="display:flex; align-items:flex-end;">
+                            <button id="btn-run-diagnostics" class="btn btn-primary" type="button" style="width:100%; justify-content:center;">Run Diagnostics</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <!-- Left: Elbow & Silhouette Sweep -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Elbow &amp; Silhouette Sweep</h2>
+                            <p class="panel-sub" id="diag-elbow-summary">Sweeping K = 2 through K = 9</p>
+                        </div>
+                    </div>
+
+                    <div class="chart-container" style="height: 290px;">
+                        <canvas id="chart-elbow"></canvas>
+                    </div>
+
+                    <div class="table-responsive" style="margin-top: 18px;">
+                        <table class="data-table" id="table-elbow">
+                            <thead>
+                                <tr>
+                                    <th>K</th>
+                                    <th>Inertia</th>
+                                    <th>Drop %</th>
+                                    <th>Silhouette</th>
+                                    <th>Davies-Bouldin</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Right: Silhouette Profile + Feature Scaling Impact -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Silhouette Distribution Profile</h2>
+                            <p class="panel-sub" id="diag-sil-verdict">Per-cluster sample cohesion</p>
+                        </div>
+                    </div>
+
+                    <div class="chart-container" style="height: 220px;">
+                        <canvas id="chart-silhouette-profile"></canvas>
+                    </div>
+                    <div id="silhouette-breakdown-results" style="margin-top: 14px;"></div>
+
+                    <hr class="divider">
+
+                    <div class="panel-header">
+                        <div>
+                            <h2>Feature Scaling Sensitivity Benchmark</h2>
+                            <p class="panel-sub">Raw unscaled vs Z-score standardized K-Means</p>
+                        </div>
+                    </div>
+                    <div id="scaling-benchmark-results"></div>
+                    <div class="chart-container" style="height: 170px; margin-top: 14px;">
+                        <canvas id="chart-variance-share"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================= -->
+        <!-- TAB 4: PCA + K-MEANS PIPELINE                                 -->
+        <!-- ============================================================= -->
+        <section id="tab-pipeline" class="tab-pane">
+            <div class="grid-2">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Subspace Pipeline: Scale &rarr; PCA &rarr; K-Means</h2>
+                            <p class="panel-sub">Compare clustering quality in denoised PCA space against full feature space</p>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="pipe-dataset">Dataset</label>
+                            <select id="pipe-dataset" class="form-control dataset-selector"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="pipe-k">Clusters (K)</label>
+                            <input type="number" id="pipe-k" class="form-control" value="4" min="2" max="10">
+                        </div>
+                        <div class="form-group">
+                            <label for="pipe-n-pca">PCA Subspace Dims</label>
+                            <select id="pipe-n-pca" class="form-control">
+                                <option value="2" selected>2 Components (PC1, PC2)</option>
+                                <option value="3">3 Components</option>
+                                <option value="4">4 Components</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="action-bar">
+                        <button id="btn-run-pipeline" class="btn btn-primary" type="button">Execute Pipeline</button>
+                        <button id="btn-export-pipeline" class="btn btn-secondary" type="button">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="7 10 12 15 17 10"/>
+                                <line x1="12" y1="15" x2="12" y2="3"/>
+                            </svg>
+                            <span>Export Subspace CSV</span>
+                        </button>
+                    </div>
+
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-label">Variance Retained</div>
+                            <div class="metric-value" id="pipe-var-ret">--</div>
+                            <div class="metric-sub">Information preserved</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Compression</div>
+                            <div class="metric-value" id="pipe-compress">--</div>
+                            <div class="metric-sub">Dimension reduction</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Subspace Sil.</div>
+                            <div class="metric-value text-success" id="pipe-sub-sil">--</div>
+                            <div class="metric-sub">PCA + K-Means</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Full-Space Sil.</div>
+                            <div class="metric-value" id="pipe-full-sil">--</div>
+                            <div class="metric-sub">All features</div>
+                        </div>
+                    </div>
+
+                    <div class="info-box" id="pipe-verdict-box" style="margin-top: 20px;"></div>
+
+                    <div class="section-block">
+                        <div class="section-title-row">
+                            <h3>Top Biplot Feature Vectors</h3>
+                            <span class="sub-label">Magnitude in (PC1, PC2)</span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table" id="pipe-vectors-table">
+                                <thead>
+                                    <tr>
+                                        <th>Feature</th>
+                                        <th>PC1 Weight</th>
+                                        <th>PC2 Weight</th>
+                                        <th>Vector Norm</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2>2D PCA Biplot &amp; Cluster Boundaries</h2>
+                            <p class="panel-sub">Cluster assignments, centroids, and feature loading vectors</p>
+                        </div>
+                        <label class="toggle-check">
+                            <input type="checkbox" id="toggle-biplot-vectors" checked>
+                            <span>Show Vectors</span>
+                        </label>
+                    </div>
+                    <div class="chart-container" style="height: 440px;">
+                        <canvas id="chart-biplot"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================= -->
+        <!-- TAB 5: WHAT-IF INFERENCE SANDBOX                              -->
+        <!-- ============================================================= -->
+        <section id="tab-sandbox" class="tab-pane">
+            <div class="grid-2">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Live Observation Inference</h2>
+                            <p class="panel-sub">Adjust feature values to project a synthetic observation into PCA cluster space</p>
+                        </div>
+                    </div>
+
+                    <div class="form-row" style="margin-bottom: 14px;">
+                        <div class="form-group">
+                            <label for="sandbox-dataset">Target Dataset Model</label>
+                            <select id="sandbox-dataset" class="form-control dataset-selector"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Quick Presets</label>
+                            <div id="sandbox-presets" class="preset-bar"></div>
+                        </div>
+                    </div>
+
+                    <div id="sandbox-sliders-container" class="sandbox-controls"></div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Subspace Projection &amp; Centroid Proximity</h2>
+                            <p class="panel-sub">Real-time coordinates against learned cluster centroids</p>
+                        </div>
+                    </div>
+
+                    <div class="prediction-box">
+                        <div class="pred-label">Nearest Assigned Cluster</div>
+                        <div class="pred-highlight" id="whatif-assigned">Cluster 0</div>
+                        <div class="pred-sub" id="whatif-pc-coords">Coordinates: (PC1 = 0.00, PC2 = 0.00)</div>
+                    </div>
+
+                    <div class="chart-container" style="height: 230px; margin-top: 18px;">
+                        <canvas id="chart-whatif-projection"></canvas>
+                    </div>
+
+                    <div style="margin-top: 20px;">
+                        <div class="section-title-row">
+                            <h3>Euclidean Distance to Centroids</h3>
+                            <span class="sub-label">Subspace units</span>
+                        </div>
+                        <div id="whatif-distances-list" class="distances-list"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================= -->
+        <!-- TAB 6: DATA EXPLORER & UPLOAD                                 -->
+        <!-- ============================================================= -->
+        <section id="tab-explorer" class="tab-pane">
+            <div class="panel" style="margin-bottom: 20px;">
+                <div class="panel-header">
+                    <div>
+                        <h2>Dataset Inspector &amp; Custom CSV Import</h2>
+                        <p class="panel-sub" id="exp-desc">Inspect numeric distributions, pairwise correlations, and sample rows</p>
+                    </div>
+                    <div class="form-row" style="max-width: 480px; width: 100%; margin: 0;">
+                        <div class="form-group">
+                            <label for="exp-dataset">Active Dataset</label>
+                            <select id="exp-dataset" class="form-control dataset-selector"></select>
+                        </div>
+                        <div class="form-group" style="display:flex; align-items:flex-end;">
+                            <label class="btn btn-primary" for="explorer-csv-upload" style="width:100%; justify-content:center; cursor:pointer;">Upload Custom CSV</label>
+                            <input type="file" id="explorer-csv-upload" accept=".csv" hidden>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metrics-grid" style="margin-top: 14px;">
+                    <div class="metric-card">
+                        <div class="metric-label">Records</div>
+                        <div class="metric-value" id="exp-records">--</div>
+                        <div class="metric-sub">Observation rows</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Dimensions</div>
+                        <div class="metric-value" id="exp-dims">--</div>
+                        <div class="metric-sub">Numeric features</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Imputed Cells</div>
+                        <div class="metric-value" id="exp-imputed">0</div>
+                        <div class="metric-sub">Median-filled missing values</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Feature Summary Statistics</h2>
+                            <p class="panel-sub">Spread, central tendency, and distribution skewness</p>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table" id="exp-stats-table">
+                            <thead>
+                                <tr>
+                                    <th>Feature</th>
+                                    <th>Min</th>
+                                    <th>Median</th>
+                                    <th>Mean</th>
+                                    <th>Std</th>
+                                    <th>Max</th>
+                                    <th>Skew</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Pearson Correlation Matrix</h2>
+                            <p class="panel-sub">Pairwise linear correlation across numeric features</p>
+                        </div>
+                    </div>
+                    <div class="table-responsive" id="exp-corr-matrix"></div>
+                </div>
+            </div>
+
+            <div class="panel" style="margin-top: 20px;">
+                <div class="panel-header">
+                    <div>
+                        <h2>Sample Records (First 12 Rows)</h2>
+                        <p class="panel-sub">Raw numeric feature values used by clustering and PCA engines</p>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table" id="exp-sample-table">
+                        <thead></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="app-footer">
+        <div><strong>Unsupervised Learning Studio</strong> &middot; Clustering &amp; PCA Workbench</div>
+        <div>FastAPI &middot; Scikit-Learn &middot; SVD / PCA &middot; Lloyd's K-Means</div>
+    </footer>
+
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
